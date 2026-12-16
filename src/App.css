@@ -1,0 +1,960 @@
+/* Custom Fonts */
+@font-face {
+  font-family: 'Papernotes';
+  src: url('./Papernotes.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Bianca Hand';
+  src: url('./BiancaHand.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* Reset & Global */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: #ffffff;
+  color: #3a3530;
+  overflow: hidden;
+}
+
+/* App Container */
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  gap: 32px;
+  padding: 20px;
+  position: relative;
+}
+
+/* Wordmark */
+.wordmark {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 32px;
+  letter-spacing: -0.5px;
+  color: #3a3530;
+  font-weight: 400;
+  user-select: none;
+}
+
+/* Postcard Container */
+.postcard-container {
+  position: relative;
+  width: 680px;
+  height: 453px;
+  perspective: 1400px;
+}
+
+/* 3D Flip Wrapper */
+.postcard-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.65s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  transform-style: preserve-3d;
+}
+
+.postcard-wrapper.flipped {
+  transform: rotateY(180deg);
+}
+
+/* Postcard Faces */
+.postcard-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.postcard-face.front {
+  transform: translateZ(0);
+}
+
+.postcard-face.back {
+  transform: rotateY(180deg);
+}
+
+/* Glow - applied to wrapper so it participates in 3D transform */
+.postcard-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    0 0 32px rgba(200, 185, 160, 0.45),
+    0 12px 32px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Front Face Inner */
+.postcard-front-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: #ebe3c8;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.018) 2px,
+    rgba(0, 0, 0, 0.018) 3px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.postcard-front-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: grab;
+  transition: none;
+}
+
+.postcard-front-inner img.dragging {
+  cursor: grabbing;
+}
+
+/* Mat frame */
+.mat-frame {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  bottom: 56px;
+  left: 12px;
+  overflow: hidden;
+  border: 2.5px solid #2a2520;
+  border-radius: 2px;
+}
+
+.mat-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: grab;
+}
+
+.postcard-front-inner.classic-border {
+  outline: 1px solid #c8bfb0;
+}
+
+/* Placeholder */
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #d4c9b8;
+  margin: 12px;
+}
+
+.placeholder-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.placeholder-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: #b0a898;
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+/* Location Badge */
+.location-badge {
+  position: absolute;
+  top: 28px;
+  left: 14px;
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: #3a3530;
+  z-index: 20;
+  line-height: 1.3;
+  background-color: transparent;
+  padding: 2px 4px;
+  max-width: 400px;
+  word-wrap: break-word;
+  outline: none;
+}
+
+.location-badge[contenteditable="true"] {
+  pointer-events: auto;
+  cursor: text;
+}
+
+/* Postmark - Front */
+.postmark {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 64px;
+  height: 64px;
+  transform: rotate(-8deg);
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Back Face Inner */
+.postcard-back-inner {
+  width: 100%;
+  height: 100%;
+  background-color: #ebe3c8;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.018) 2px,
+    rgba(0, 0, 0, 0.018) 3px
+  );
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+.postcard-back-inner.classic-border {
+  outline: 1px solid #c8bfb0;
+}
+
+/* Divider */
+.postcard-divider {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: #c8bfb0;
+  z-index: 1;
+}
+
+/* Message Area */
+.message-area {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.message-content {
+  font-family: 'Bianca Hand', cursive;
+  font-size: 26px;
+  -webkit-text-stroke: 0.5px currentColor;
+  color: #2563eb;
+  line-height: 1.3;
+  outline: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  width: 100%;
+  min-height: 1.5em;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+.message-content:empty::before {
+  content: attr(data-placeholder);
+  color: #93c5e8;
+  pointer-events: none;
+}
+
+/* Address Area */
+.address-area {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-left: 1px solid #c8bfb0;
+}
+
+/* Back Stamp Area */
+.back-stamp-area {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 100px;
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 8px;
+  background-color: transparent;
+  border: 1px dashed #c8bfb0;
+}
+
+.back-stamp-area:has(.stamp-image) {
+  border: none;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Circular postmark */
+.circular-postmark {
+  position: absolute;
+  top: 60px;
+  right: 50px;
+  width: 130px;
+  height: 130px;
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 5;
+  mix-blend-mode: multiply;
+}
+
+/* Back Address Lines */
+.back-address-lines {
+  margin-top: auto;
+  margin-right: 16px;
+  margin-bottom: 16px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0;
+}
+
+.back-address-line {
+  font-family: 'Bianca Hand', cursive;
+  font-size: 22px;
+  -webkit-text-stroke: 0.4px currentColor;
+  color: #2563eb;
+  outline: none;
+  border-bottom: 1px solid #c8bfb0;
+  padding: 6px 0 2px;
+  min-height: 32px;
+}
+
+/* Controls */
+.controls {
+  position: absolute;
+  top: -44px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.control-position {
+  position: relative;
+  pointer-events: all;
+}
+
+/* Control Button Positions */
+.control-position.top-center,
+.control-position.bottom-center,
+.control-position.right-center,
+.control-position.top-left,
+.control-position.top-right,
+.control-position.bottom-left,
+.control-position.bottom-right {
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  transform: none;
+}
+
+/* Control Button */
+.control-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, color 0.15s;
+  padding: 4px;
+  color: #3a3530;
+}
+
+.control-button:hover {
+  transform: scale(1.12);
+  color: #8a7f72;
+}
+
+.control-button.active {
+  color: #8a7f72;
+}
+
+/* Picker Panel */
+.picker-panel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 8px;
+  background-color: #fff;
+  border: 0.5px solid #c8bfb0;
+  display: flex;
+  gap: 2px;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(200, 185, 160, 0.2);
+}
+
+.picker-option {
+  padding: 8px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  color: #3a3530;
+  background-color: #fff;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.picker-option:hover {
+  background-color: #ebe3c8;
+}
+
+.picker-option.active {
+  background-color: #3a3530;
+  color: #ebe3c8;
+}
+
+/* Location Input */
+.location-input-panel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 8px;
+  background-color: #fff;
+  border: 0.5px solid #c8bfb0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(200, 185, 160, 0.2);
+}
+
+.location-input-panel input {
+  padding: 8px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: #3a3530;
+  background-color: #fff;
+  border: none;
+  outline: none;
+  width: 180px;
+}
+
+.location-input-panel input::placeholder {
+  color: #b0a898;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .postcard-container {
+    width: 90vw;
+    height: calc(90vw * 453 / 680);
+    max-width: 680px;
+  }
+
+  .control-position {
+    --offset: calc(90vw * 0.08);
+  }
+
+  .control-position.top-center {
+    top: calc(-40px - var(--offset, 0));
+  }
+
+  .control-position.bottom-center {
+    bottom: calc(-40px - var(--offset, 0));
+  }
+
+  .control-position.right-center {
+    right: calc(-40px - var(--offset, 0));
+  }
+
+  .control-position.top-left {
+    top: calc(-40px - var(--offset, 0));
+    left: calc(-40px - var(--offset, 0));
+  }
+
+  .control-position.top-right {
+    top: calc(-40px - var(--offset, 0));
+    right: calc(-40px - var(--offset, 0));
+  }
+
+  .control-position.bottom-left {
+    bottom: calc(-40px - var(--offset, 0));
+    left: calc(-40px - var(--offset, 0));
+  }
+
+  .control-position.bottom-right {
+    bottom: calc(-40px - var(--offset, 0));
+    right: calc(-40px - var(--offset, 0));
+  }
+
+  .wordmark {
+    font-size: 28px;
+    letter-spacing: -0.3px;
+  }
+
+  .app {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .postcard-container {
+    width: 100vw;
+    height: calc(100vw * 453 / 680);
+  }
+
+  .app {
+    gap: 20px;
+    padding: 16px;
+  }
+
+  .wordmark {
+    font-size: 20px;
+  }
+
+  .picker-option {
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+
+  .location-input-panel input {
+    width: 140px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+/* Stamp image */
+.stamp-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.stamp-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #b0a898;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: center;
+  padding: 8px;
+}
+
+/* Share Modal */
+.share-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.share-modal {
+  background-color: #fff;
+  border: 0.5px solid #c8bfb0;
+  border-radius: 2px;
+  padding: 24px;
+  max-width: 500px;
+  width: 90vw;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.share-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.share-modal-header h2 {
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 20px;
+  color: #3a3530;
+  margin: 0;
+}
+
+.share-modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #8a7f72;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share-modal-close:hover {
+  color: #3a3530;
+}
+
+.share-modal-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: #3a3530;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.share-url-container {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.share-url-input {
+  flex: 1;
+  padding: 8px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #3a3530;
+  background-color: #ebe3c8;
+  border: 0.5px solid #c8bfb0;
+  outline: none;
+  word-break: break-all;
+}
+
+.share-copy-button {
+  padding: 8px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  color: #fff;
+  background-color: #3a3530;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.share-copy-button:hover {
+  background-color: #2a2520;
+}
+
+.share-modal-note {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #b0a898;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Stamp Book */
+.stamp-book-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.stamp-book {
+  display: flex;
+  position: relative;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Spine */
+.stamp-book-spine {
+  display: none;
+}
+
+/* Pages */
+.stamp-book-page {
+  width: 260px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.stamp-book-page.left {
+  background-color: #f7f2e8;
+  box-shadow: inset -4px 0 12px rgba(0, 0, 0, 0.04);
+}
+
+.stamp-book-page.right {
+  background-color: #faf6ee;
+  box-shadow: inset 4px 0 12px rgba(0, 0, 0, 0.03);
+}
+
+/* Page header */
+.stamp-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e0d8c8;
+  padding-bottom: 8px;
+}
+
+.stamp-page-title {
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: #3a3530;
+}
+
+.stamp-page-num {
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: #b0a898;
+}
+
+/* Close button */
+.stamp-book-close-btn {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  background: #fff;
+  border: 0.5px solid #c8bfb0;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #b0a898;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s;
+  z-index: 10;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stamp-book-close-btn:hover {
+  color: #3a3530;
+}
+
+/* Stamp grid inside pages */
+.stamp-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 100px);
+  grid-template-rows: repeat(2, 120px);
+  gap: 12px;
+  justify-content: center;
+}
+
+/* Individual stamp slots */
+.stamp-slot {
+  width: 100px;
+  height: 120px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform 0.15s;
+  position: relative;
+}
+
+.stamp-slot:hover {
+  transform: scale(1.05);
+}
+
+.stamp-slot.selected {
+  transform: scale(1.05);
+}
+
+.stamp-slot.selected::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px solid #2563eb;
+  pointer-events: none;
+}
+
+.stamp-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Empty stamp slot */
+.stamp-slot.empty {
+  width: 100px;
+  height: 120px;
+  border: 1px dashed #d4c9b8;
+  background: transparent;
+  color: #c8bfb0;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.stamp-slot.empty:hover {
+  border-color: #8a7f72;
+  color: #8a7f72;
+  transform: none;
+}
+
+/* Stamp Cropper */
+.stamp-cropper-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.stamp-cropper-modal {
+  background-color: #fff;
+  border: 0.5px solid #c8bfb0;
+  border-radius: 2px;
+  padding: 24px;
+  max-width: 600px;
+  width: 90vw;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.stamp-cropper-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.stamp-cropper-header h2 {
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 20px;
+  color: #3a3530;
+  margin: 0;
+}
+
+.stamp-cropper-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #8a7f72;
+  padding: 0;
+}
+
+.stamp-cropper-close:hover {
+  color: #3a3530;
+}
+
+.stamp-cropper-upload {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.stamp-upload-btn {
+  padding: 12px 24px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: #fff;
+  background-color: #3a3530;
+  border: none;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 0.2s;
+}
+
+.stamp-upload-btn:hover {
+  background-color: #2a2520;
+}
+
+.stamp-cropper-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stamp-cropper-instructions {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #b0a898;
+  margin: 0;
+}
+
+.stamp-cropper-canvas {
+  border: 1px solid #c8bfb0;
+  background-color: #ebe3c8;
+  display: block;
+  margin: 0 auto 16px;
+}
+
+.stamp-cropper-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.stamp-cropper-btn {
+  padding: 10px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.stamp-cropper-btn.primary {
+  color: #fff;
+  background-color: #3a3530;
+}
+
+.stamp-cropper-btn.primary:hover {
+  background-color: #2a2520;
+}
+
+.stamp-cropper-btn.secondary {
+  color: #3a3530;
+  background-color: #ebe3c8;
+  border: 0.5px solid #c8bfb0;
+}
+
+.stamp-cropper-btn.secondary:hover {
+  background-color: #ebe3c8;
+}
